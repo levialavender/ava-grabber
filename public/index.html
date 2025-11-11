@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>roblok ava donloder by lepia</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; background: #f0f0f0; }
+    input { width: 60%; padding: 10px; border-radius: 6px; border: 1px solid #ccc; }
+    button { padding: 10px 20px; margin: 10px; border: none; border-radius: 6px; background: navy; color: white; cursor: pointer; }
+    button:hover { background: #0055aa; }
+    img { margin-top: 20px; border-radius: 10px; max-width: 300px; }
+    #result { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <h2>roblok ava donloder by lepia</h2>
+  <input type="text" id="profileLink" placeholder="disini masukin link profile roblokny">
+  <button onclick="getAvatar()">gasss</button>
+
+  <div id="result"></div>
+
+  <script>
+    function extractUserId(url) {
+      const match = url.match(/users\/(\d+)\/profile/);
+      return match ? match[1] : null;
+    }
+
+    async function getAvatar() {
+      const profileLink = document.getElementById("profileLink").value;
+      const userId = extractUserId(profileLink);
+
+      if (!userId) return alert("salah linknya goblog");
+
+      try {
+        const res = await fetch(`/api/avatar/${userId}`);
+        const data = await res.json();
+        if (data.error) {
+          document.getElementById("result").innerHTML = `<p style="color:red">${data.error}</p>`;
+          return;
+        }
+
+        const username = data.username || "user";
+        const displayName = data.displayName || "display";
+        const filename = `${username}@${displayName}`;
+
+        const previewUrl = data.avatarUrl;
+
+        document.getElementById("result").innerHTML = `
+          <img src="${previewUrl}" alt="Avatar">
+          <p><b>${username}</b> (${displayName})</p>
+          <button onclick="downloadImage('${previewUrl}', '${filename}')">donlot dawg</button>
+        `;
+      } catch (err) {
+        console.error(err);
+        document.getElementById("result").innerHTML = `<p style="color:red">gagal njir ngambilnya</p>`;
+      }
+    }
+
+    async function downloadImage(url, filename) {
+      try {
+        const res = await fetch("/download", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ imageUrl: url, filename })
+        });
+        const blob = await res.blob();
+
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename + ".jpeg";
+        link.click();
+      } catch (err) {
+        console.error(err);
+        alert("gagal donlot pea!");
+      }
+    }
+  </script>
+</body>
+</html>
